@@ -1,0 +1,26 @@
+name: Deploy to Proxmox
+on:
+  push:
+    branches: [ "main" ] # Change to "master" if that is your default branch
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies and Build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Sync built files to web directory
+        run: |
+          # Syncs the contents of the Vite 'dist' output folder to Nginx
+          rsync -av --delete ./dist/ /var/www/html/
