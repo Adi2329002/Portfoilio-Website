@@ -1,82 +1,87 @@
-import React, { useState, useRef } from 'react';
-import emailjs from '@emailjs/browser';
-import toast, { Toaster } from 'react-hot-toast'; // Import the toast library
+import React, { useRef, useState } from 'react';
+import toast, { Toaster } from 'react-hot-toast';
+import Turnstile from './Turnstile';
+
+const API_URL = import.meta.env.VITE_CONTACT_API_URL;
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
+const FALLBACK_EMAIL = 'adityaalok.0088@gmail.com';
+
+const EMPTY_FORM = { firstName: '', lastName: '', email: '', message: '', website: '' };
+
+const toastStyle = (color) => ({
+  style: {
+    background: '#0a0a0a',
+    color,
+    border: `1px solid ${color}`,
+    fontFamily: 'monospace',
+  },
+  iconTheme: { primary: color, secondary: '#0a0a0a' },
+});
+const OK = toastStyle('#10b981');
+const ERR = toastStyle('#ef4444');
+
+const inputClass =
+  'w-full bg-[#0a0a0a] border rounded p-3 text-gray-100 focus:outline-none transition-colors placeholder:text-gray-800';
+const borderClass = (hasError) =>
+  hasError ? 'border-red-500/60 focus:border-red-500' : 'border-gray-800 focus:border-emerald-500/50';
+const labelClass = 'text-emerald-500 font-mono text-[10px] uppercase tracking-widest';
+
+const FieldError = ({ messages }) =>
+  messages?.length ? <p className="text-red-400 font-mono text-[11px] mt-1">{messages[0]}</p> : null;
 
 const Contacts = () => {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [token, setToken] = useState(null);
+  const [sending, setSending] = useState(false);
+  const turnstileRef = useRef(null);
 
-  const form = useRef();
+  const update = (field) => (e) => {
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    if (fieldErrors[field]) setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
 
-  const sendEmail = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!token || sending) return;
 
-    // Show a "loading" toast while sending
-    const toastId = toast.loading('Initiating secure transmission...', {
-      style: {
-        background: '#0a0a0a',
-        color: '#10b981',
-        border: '1px solid #10b981',
-        fontFamily: 'monospace',
-      },
-    });
+    setSending(true);
+    setFieldErrors({});
+    const toastId = toast.loading('Initiating secure transmission...', OK);
 
-    emailjs.sendForm(
-        'service_vu2wqer',
-        'template_vxu57qe',
-        form.current,
-        {
-          publicKey: '36FOp_yP6s-XHrOj9',
-        }
-      )
-      .then(
-        (result) => {
-          // Success Toast
-          toast.success('System: Transmission Successful.', {
-            id: toastId, // Replace the loading toast
-            style: {
-              background: '#0a0a0a',
-              color: '#10b981',
-              border: '1px solid #10b981',
-              fontFamily: 'monospace',
-            },
-            iconTheme: {
-              primary: '#10b981',
-              secondary: '#0a0a0a',
-            },
-          });
-          
-          setFirstName('');
-          setLastName('');
-          setEmail('');
-          setMessage('');
-        },
-        (error) => {
-          console.error('FAILED...', error);
-          // Error Toast
-          toast.error(`Transmission Failed: ${error.text || 'Check connection.'}`, {
-            id: toastId,
-            style: {
-              background: '#0a0a0a',
-              color: '#ef4444', // Red for errors
-              border: '1px solid #ef4444',
-              fontFamily: 'monospace',
-            },
-             iconTheme: {
-              primary: '#ef4444',
-              secondary: '#0a0a0a',
-            },
-          });
-        }
-      );
+    try {
+      const res = await fetch(`${API_URL}/v1/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, turnstileToken: token }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok) {
+        toast.success('System: Transmission Successful.', { id: toastId, ...OK });
+        setForm(EMPTY_FORM);
+      } else if (res.status === 400 && data.fields) {
+        setFieldErrors(data.fields);
+        toast.error('Check the highlighted fields.', { id: toastId, ...ERR });
+      } else {
+        toast.error(data.error ?? 'Transmission failed. Please try again.', { id: toastId, ...ERR });
+      }
+    } catch {
+      // Server down or network blocked: point the visitor to plain email.
+      toast.error(`Server unreachable. Email me directly at ${FALLBACK_EMAIL}`, {
+        id: toastId,
+        duration: 8000,
+        ...ERR,
+      });
+    } finally {
+      setSending(false);
+      turnstileRef.current?.reset(); // tokens are single-use
+    }
   };
 
   return (
     <section id="contacts" className="max-w-[90%] 2xl:max-w-[1400px] mx-auto px-6 py-20 border-t border-gray-800/50 mb-20 relative">
-      
-      {/* This component renders the toasts */}
       <Toaster position="bottom-right" reverseOrder={false} />
 
       <div className="grid md:grid-cols-2 gap-12">
@@ -90,12 +95,12 @@ const Contacts = () => {
               Based in <span className="text-gray-200">India</span>. Open to cloud, infrastructure and DevOps roles, and to technical collaborations in security, embedded systems and ML.
             </p>
           </div>
-          
+
           <div className="space-y-6 font-mono text-sm">
             <div className="group">
               <p className="text-emerald-500 text-xs mb-1 uppercase tracking-widest">// Email_Primary</p>
-              <a href="mailto:adityaalok.0088@gmail.com" className="text-gray-300 hover:text-emerald-400 transition-colors text-base break-all">
-                adityaalok.0088@gmail.com
+              <a href={`mailto:${FALLBACK_EMAIL}`} className="text-gray-300 hover:text-emerald-400 transition-colors text-base break-all">
+                {FALLBACK_EMAIL}
               </a>
             </div>
 
@@ -123,72 +128,94 @@ const Contacts = () => {
 
         {/* --- RIGHT COLUMN (Form) --- */}
         <div className="bg-[#050505] p-8 rounded-lg border border-gray-800 shadow-2xl relative group">
-          <div className="absolute -inset-0.5 bg-gradient-to-r from-emerald-500/20 to-blue-500/20 rounded-lg blur opacity-30 group-hover:opacity-100 transition duration-1000"></div>
-          
-          <form ref={form} onSubmit={sendEmail} className="relative z-10 space-y-5">
+          <div className="absolute -inset-0.5 bg-gradient-to-r from-emerald-500/20 to-blue-500/20 rounded-lg blur opacity-30 group-hover:opacity-100 transition duration-1000 pointer-events-none"></div>
+
+          <form onSubmit={handleSubmit} className="relative z-10 space-y-5">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label htmlFor="first-name" className="text-emerald-500 font-mono text-[10px] uppercase tracking-widest">First_Name</label>
+                <label htmlFor="first-name" className={labelClass}>First_Name</label>
                 <input
-                  type="text"
                   id="first-name"
-                  name="first-name"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
+                  type="text"
+                  autoComplete="given-name"
+                  maxLength={50}
+                  value={form.firstName}
+                  onChange={update('firstName')}
                   placeholder="John"
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded p-3 text-gray-100 focus:outline-none focus:border-emerald-500/50 transition-colors placeholder:text-gray-800"
+                  className={`${inputClass} ${borderClass(fieldErrors.firstName)}`}
                 />
+                <FieldError messages={fieldErrors.firstName} />
               </div>
               <div className="space-y-1">
-                <label htmlFor="last-name" className="text-emerald-500 font-mono text-[10px] uppercase tracking-widest">Last_Name</label>
+                <label htmlFor="last-name" className={labelClass}>Last_Name</label>
                 <input
-                  type="text"
                   id="last-name"
-                  name="last-name"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
+                  type="text"
+                  autoComplete="family-name"
+                  maxLength={50}
+                  value={form.lastName}
+                  onChange={update('lastName')}
                   placeholder="Doe"
-                  className="w-full bg-[#0a0a0a] border border-gray-800 rounded p-3 text-gray-100 focus:outline-none focus:border-emerald-500/50 transition-colors placeholder:text-gray-800"
+                  className={`${inputClass} ${borderClass(fieldErrors.lastName)}`}
                 />
+                <FieldError messages={fieldErrors.lastName} />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="email" className="text-emerald-500 font-mono text-[10px] uppercase tracking-widest">Email_Address</label>
+              <label htmlFor="email" className={labelClass}>Email_Address</label>
               <input
-                type="email"
                 id="email"
-                name="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                type="email"
+                autoComplete="email"
                 required
+                maxLength={254}
+                value={form.email}
+                onChange={update('email')}
                 placeholder="user@network.com"
-                className="w-full bg-[#0a0a0a] border border-gray-800 rounded p-3 text-gray-100 focus:outline-none focus:border-emerald-500/50 transition-colors placeholder:text-gray-800"
+                className={`${inputClass} ${borderClass(fieldErrors.email)}`}
               />
+              <FieldError messages={fieldErrors.email} />
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="message" className="text-emerald-500 font-mono text-[10px] uppercase tracking-widest">Transmission_Payload</label>
+              <label htmlFor="message" className={labelClass}>Transmission_Payload</label>
               <textarea
                 id="message"
-                name="message"
                 rows="4"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
                 required
+                minLength={10}
+                maxLength={5000}
+                value={form.message}
+                onChange={update('message')}
                 placeholder="Enter your message here..."
-                className="w-full bg-[#0a0a0a] border border-gray-800 rounded p-3 text-gray-100 focus:outline-none focus:border-emerald-500/50 transition-colors resize-none placeholder:text-gray-800"
+                className={`${inputClass} ${borderClass(fieldErrors.message)} resize-none`}
               ></textarea>
+              <FieldError messages={fieldErrors.message} />
             </div>
 
-            <button type="submit" className="w-full group/btn bg-emerald-500/5 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500 hover:text-black transition-all duration-500 py-4 rounded font-mono text-xs uppercase tracking-[0.3em] mt-4 relative overflow-hidden">
-              <span className="relative z-10">Execute_Send()</span>
-              <div className="absolute inset-0 bg-emerald-500 translate-y-[101%] group-hover/btn:translate-y-0 transition-transform duration-300"></div>
+            {/* Honeypot: hidden from people and screen readers, bots fill it in */}
+            <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+              <label htmlFor="website">Website</label>
+              <input id="website" type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={update('website')} />
+            </div>
+
+            <Turnstile ref={turnstileRef} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} />
+
+            <button
+              type="submit"
+              disabled={!token || sending}
+              className="w-full group/btn bg-emerald-500/5 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500 hover:text-black transition-all duration-500 py-4 rounded font-mono text-xs uppercase tracking-[0.3em] mt-4 relative overflow-hidden disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-500/5 disabled:hover:text-emerald-400"
+            >
+              <span className="relative z-10">
+                {sending ? 'Transmitting...' : token ? 'Execute_Send()' : 'Verifying_Human...'}
+              </span>
+              <div className="absolute inset-0 bg-emerald-500 translate-y-[101%] group-hover/btn:translate-y-0 group-disabled/btn:hidden transition-transform duration-300"></div>
             </button>
           </form>
         </div>
       </div>
-      
+
       {/* --- FOOTER --- */}
       <div className="mt-20 pt-8 border-t border-gray-900 flex flex-col md:flex-row justify-between items-center gap-4 text-gray-600 font-mono text-[10px] uppercase tracking-widest">
         <p>© 2026 Aditya Alok. All rights reserved.</p>

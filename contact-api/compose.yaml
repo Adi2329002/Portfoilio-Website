@@ -1,0 +1,35 @@
+name: contact-api
+
+services:
+  api:
+    build: .
+    image: contact-api:latest
+    container_name: contact-api
+    restart: unless-stopped
+    # Secrets live on the server only, never in git.
+    env_file: /etc/contact-api/contact-api.env
+    environment:
+      NODE_ENV: production
+      DB_PATH: /app/data/messages.db
+    # Reachable only from inside the container host (where cloudflared runs),
+    # never from your LAN or the internet directly.
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - contact-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  contact-data:

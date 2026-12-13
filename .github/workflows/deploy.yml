@@ -1,10 +1,17 @@
 name: Deploy to Proxmox
+
 on:
   push:
-    branches: [ "main" ] # Change to "master" if that is your default branch
+    branches: ["main"]
+
+# Never run two deploys at the same time; the newer push waits.
+concurrency:
+  group: deploy-proxmox
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  deploy-site:
+    name: Build and publish website
     runs-on: self-hosted
     steps:
       - name: Checkout code
@@ -13,14 +20,39 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
-      - name: Install dependencies and Build
+      - name: Install dependencies and build
         run: |
           npm ci
           npm run build
 
       - name: Sync built files to web directory
+        run: rsync -av --delete ./dist/ /var/www/html/
+
+  deploy-api:
+    name: Build and restart contact API
+    runs-on: self-hosted
+    needs: deploy-site
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build image and (re)start container
+        working-directory: contact-api
+        run: docker compose up -d --build --remove-orphans
+
+      - name: Wait until healthy
         run: |
-          # Syncs the contents of the Vite 'dist' output folder to Nginx
-          rsync -av --delete ./dist/ /var/www/html/
+          for i in $(seq 1 20); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' contact-api 2>/dev/null || echo starting)
+            echo "attempt $i: $status"
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            sleep 3
+          done
+          echo "contact-api did not become healthy; last logs:"
+          docker logs --tail 50 contact-api
+          exit 1
+
+      - name: Remove old unused images
+        run: docker image prune -f
