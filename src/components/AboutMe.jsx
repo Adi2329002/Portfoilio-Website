@@ -43,17 +43,19 @@ const AboutMe = () => {
               
               <div className="pl-6 py-1">
                 <span className="text-blue-400">"base_location"</span><span className="text-gray-400">: </span>
-                <span className="text-emerald-400">"Patna, Bihar -&gt; Bhubaneswar"</span><span className="text-gray-400">,</span>
+                <span className="text-emerald-400">"India"</span><span className="text-gray-400">,</span>
               </div>
               
               <div className="pl-6 py-1">
                 <span className="text-blue-400">"current_focus"</span><span className="text-gray-400">: [</span>
                 <br />
-                <span className="pl-6 text-emerald-400">"Offensive/Defensive Security"</span><span className="text-gray-400">,</span>
+                <span className="pl-6 text-emerald-400">"Private Cloud &amp; DevOps"</span><span className="text-gray-400">,</span>
                 <br />
-                <span className="pl-6 text-emerald-400">"Hardware Level Optimization"</span><span className="text-gray-400">,</span>
+                <span className="pl-6 text-emerald-400">"Systems Security"</span><span className="text-gray-400">,</span>
                 <br />
-                <span className="pl-6 text-emerald-400">"Machine Learning Models"</span>
+                <span className="pl-6 text-emerald-400">"Edge Hardware"</span><span className="text-gray-400">,</span>
+                <br />
+                <span className="pl-6 text-emerald-400">"Applied ML"</span>
                 <br />
                 <span className="text-gray-400">],</span>
               </div>

@@ -1,24 +1,31 @@
 import React from 'react';
 
 const SkillBar = () => {
+  // Same four pillars, same order and colours as the hero badges.
   const skills = [
-    { 
-      category: "Languages", 
-      items: ["Rust", "C/C++", "Python", "Java", "JavaScript", "Bash Scripting"]
+    {
+      category: "Cloud & Infrastructure",
+      accent: "text-emerald-400",
+      items: ["OpenStack (kolla-ansible)", "Proxmox VE", "Docker", "Linux Administration", "Nginx", "Cloudflare Tunnel", "GitHub Actions CI/CD", "TrueNAS", "AWS"]
     },
-    { 
-      category: "Hardware & Embedded", 
-      items: ["ESP32", "Raspberry Pi (4B/Zero 2W)", "Arduino", "Embedded C++"]
+    {
+      category: "Security",
+      accent: "text-red-400",
+      items: ["Packet Analysis (libpcap)", "Post-Quantum Crypto (ML-KEM)", "Air-Gapped Deployments"]
     },
-    { 
-      category: "Infra & DevOps", 
-      items: ["Proxmox VE", "TrueNAS", "Docker", "Linux Admin", "Git", "Cloud Foundations"]
+    {
+      category: "Embedded & IoT",
+      accent: "text-blue-400",
+      items: ["ESP32", "Raspberry Pi", "Arduino", "Embedded C++", "Edge AI Deployment"]
     },
-    { 
-      category: "Domains", 
-      items: ["Cybersecurity", "IoT", "AI/ML", "Cloud Computing"]
+    {
+      category: "AI / ML",
+      accent: "text-purple-400",
+      items: ["Scikit-Learn", "Pandas", "YOLOv8", "OpenCV", "MediaPipe"]
     }
   ];
+
+  const languages = ["Rust", "C/C++", "Python", "Bash", "JavaScript", "Java"];
 
   return (
     <section id="skills" className="max-w-[90%] 2xl:max-w-[1400px] mx-auto px-6 py-20 border-t border-gray-800/50">
@@ -71,7 +78,7 @@ const SkillBar = () => {
               <span className="text-[10px] font-mono text-emerald-500/50">MOD_0{index + 1}</span>
             </div>
 
-            <h3 className="text-emerald-400 font-mono text-xs mb-6 uppercase tracking-[0.2em] border-b border-gray-800 pb-2">
+            <h3 className={`${group.accent} font-mono text-xs mb-6 uppercase tracking-[0.2em] border-b border-gray-800 pb-2`}>
               {group.category}
             </h3>
             
@@ -85,6 +92,11 @@ const SkillBar = () => {
           </div>
         ))}
       </div>
+
+      <p className="mt-8 font-mono text-xs text-gray-500">
+        <span className="text-emerald-500">$</span> languages --list:{' '}
+        <span className="text-gray-300">{languages.join(' · ')}</span>
+      </p>
     </section>
   );
 };

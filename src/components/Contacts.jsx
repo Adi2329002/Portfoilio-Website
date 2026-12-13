@@ -87,7 +87,7 @@ const Contacts = () => {
               <span className="text-emerald-500 font-mono text-2xl">&gt;</span> establish_connection
             </h2>
             <p className="text-gray-400 mb-8 leading-relaxed max-w-md">
-              Currently based in <span className="text-gray-200">Patna / Bhubaneswar</span>. Open to internship opportunities and technical collaborations in Cybersecurity, IoT, and AI/ML.
+              Based in <span className="text-gray-200">India</span>. Open to cloud, infrastructure and DevOps roles, and to technical collaborations in security, embedded systems and ML.
             </p>
           </div>
           
@@ -117,7 +117,7 @@ const Contacts = () => {
 
           <div className="inline-flex items-center gap-3 px-4 py-2 bg-[#111] border border-gray-800 rounded-md">
             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-            <span className="text-gray-500 font-mono text-xs uppercase tracking-tighter">Current_Node: Bhubaneswar, IN</span>
+            <span className="text-gray-500 font-mono text-xs uppercase tracking-tighter">Current_Node: India</span>
           </div>
         </div>
 
@@ -193,9 +193,9 @@ const Contacts = () => {
       <div className="mt-20 pt-8 border-t border-gray-900 flex flex-col md:flex-row justify-between items-center gap-4 text-gray-600 font-mono text-[10px] uppercase tracking-widest">
         <p>© 2026 Aditya Alok. All rights reserved.</p>
         <div className="flex gap-6">
-          <span className="text-emerald-500/50 hover:text-emerald-500 cursor-default transition-colors">System.v4.0.0</span>
+          <span className="text-emerald-500/50 hover:text-emerald-500 cursor-default transition-colors">System.v5.0.0</span>
           <span className="text-gray-800">|</span>
-          <span>Bhubaneswar, Odisha</span>
+          <span>India</span>
         </div>
       </div>
     </section>

@@ -28,11 +28,11 @@ function App() {
         <Hero />
         
         <AnimatedSection>
-          <SkillBar />
+          <AboutMe />
         </AnimatedSection>
 
         <AnimatedSection>
-          <AboutMe />
+          <SkillBar />
         </AnimatedSection>
 
         <AnimatedSection>

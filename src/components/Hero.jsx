@@ -1,23 +1,47 @@
 import React, { useState, useEffect } from 'react';
 
-const Hero = () => {
-  const [text, setText] = useState('');
-  
-  // Upgraded terminal text with visual loading bars and a more technical layout
-  const fullText = `> system.boot()
+const PILLARS = [
+  {
+    id: 'cloud',
+    label: 'CLOUD_INFRA',
+    className:
+      'border-emerald-500/50 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.15)]',
+  },
+  {
+    id: 'security',
+    label: 'SECURITY',
+    className: 'border-red-500/30 bg-red-500/5 text-red-400 hover:bg-red-500/15',
+  },
+  {
+    id: 'embedded',
+    label: 'EMBEDDED_IoT',
+    className: 'border-blue-500/30 bg-blue-500/5 text-blue-400 hover:bg-blue-500/15',
+  },
+  {
+    id: 'ml',
+    label: 'AI/ML',
+    className: 'border-purple-500/30 bg-purple-500/5 text-purple-400 hover:bg-purple-500/15',
+  },
+];
+
+// Boot sequence typed into the hero terminal
+const BOOT_TEXT = `> system.boot()
 > initializing core_modules...
   [██████████████████] 100%
-> identity: student @ KIIT
-> target_lock: [cyber_sec, iot, ml]
-> rust_compiler: online
+> identity: infrastructure & systems engineer
+> pillars: [cloud_infra, security, embedded_iot, ai_ml]
+> homelab: proxmox online
 > establishing secure connection...
 > root@aditya:~# `;
 
+const Hero = () => {
+  const [text, setText] = useState('');
+  
   useEffect(() => {
     let i = 0;
     const typingInterval = setInterval(() => {
-      if (i < fullText.length) {
-        setText(fullText.substring(0, i + 1));
+      if (i < BOOT_TEXT.length) {
+        setText(BOOT_TEXT.substring(0, i + 1));
         i++;
       } else {
         clearInterval(typingInterval);
@@ -44,25 +68,25 @@ const Hero = () => {
             Aditya Alok
           </h1>
           <h2 className="text-2xl md:text-3xl font-medium text-gray-400 font-mono mt-2">
-            Systems Builder & Sec Ops_
+            Infrastructure &amp; Systems Engineer_
           </h2>
         </div>
 
-        {/* Visual Focus Badges instead of a paragraph */}
+        {/* Four pillars, Cloud first. Each badge jumps to the projects section. */}
         <div className="flex flex-wrap gap-3">
-          <div className="px-4 py-2 border border-emerald-500/30 bg-emerald-500/5 text-emerald-400 font-mono text-sm shadow-[0_0_10px_rgba(16,185,129,0.1)]">
-            [ CYBER_SECURITY ]
-          </div>
-          <div className="px-4 py-2 border border-blue-500/30 bg-blue-500/5 text-blue-400 font-mono text-sm shadow-[0_0_10px_rgba(59,130,246,0.1)]">
-            [ IoT_HARDWARE ]
-          </div>
-          <div className="px-4 py-2 border border-purple-500/30 bg-purple-500/5 text-purple-400 font-mono text-sm shadow-[0_0_10px_rgba(168,85,247,0.1)]">
-            [ AI/ML ]
-          </div>
+          {PILLARS.map((pillar) => (
+            <a
+              key={pillar.id}
+              href="#projects"
+              className={`px-4 py-2 border font-mono text-sm transition-colors ${pillar.className}`}
+            >
+              [ {pillar.label} ]
+            </a>
+          ))}
         </div>
 
         <p className="text-gray-500 font-mono text-sm max-w-lg border-l-2 border-gray-700 pl-4">
-          &gt; Executing hardware-level optimizations & building attack-resistant systems.
+          &gt; I build and secure the systems underneath: private clouds, homelab infrastructure, edge hardware and the ML that runs on them.
         </p>
 
         <div className="flex flex-wrap gap-4 pt-4">
@@ -73,7 +97,7 @@ const Hero = () => {
             init_contact()
           </a> 
           <a 
-            href="https://drive.google.com/file/d/14RKoHgdZ83goGyE3wfzkb8RsEy-d3r-6/view?usp=drivesdk" 
+            href="/resume.pdf" 
             target="_blank" 
             rel="noopener noreferrer" 
             className="px-8 py-4 border border-gray-700 text-gray-300 hover:border-emerald-500 hover:text-emerald-400 transition-all duration-300 rounded-md font-mono text-sm bg-[#121212]/50 backdrop-blur-sm group"
