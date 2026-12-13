@@ -158,17 +158,4 @@ export const PROJECTS = [
     featured: false,
     year: 2025,
   },
-  {
-    slug: 'medlify',
-    title: 'Medlify',
-    type: 'Full-Stack Web App',
-    summary:
-      'Medicine marketplace: medicine search, pharmacy map, cart and orders on a PostgreSQL backend. KIIT major project, team of six.',
-    pillars: [],
-    stack: ['PostgreSQL', 'REST API', 'JavaScript'],
-    proof: [{ type: 'src', url: 'https://github.com/Cenizas036/Medlify' }],
-    status: 'complete',
-    featured: false,
-    year: 2026,
-  },
 ];
