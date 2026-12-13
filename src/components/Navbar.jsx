@@ -18,11 +18,14 @@ const Navbar = () => {
           <a href="#about" className="text-gray-400 hover:text-emerald-400 font-mono text-xs uppercase tracking-widest transition-colors">
             01_About
           </a>
+          <a href="#experience" className="text-gray-400 hover:text-emerald-400 font-mono text-xs uppercase tracking-widest transition-colors">
+            02_Experience
+          </a>
           <a href="#skills" className="text-gray-400 hover:text-emerald-400 font-mono text-xs uppercase tracking-widest transition-colors">
-            02_Stack
+            03_Stack
           </a>
           <a href="#projects" className="text-gray-400 hover:text-emerald-400 font-mono text-xs uppercase tracking-widest transition-colors">
-            03_Projects
+            04_Projects
           </a>
           <a href="#contacts" className="px-4 py-2 border border-emerald-500/50 text-emerald-400 font-mono text-xs rounded hover:bg-emerald-500/10 transition-all">
             Execute_Contact()
@@ -41,6 +44,7 @@ const Navbar = () => {
       {isOpen && (
         <div className="md:hidden bg-[#0f0f0f] border-b border-gray-800 py-6 px-6 space-y-4 flex flex-col items-center animate-in fade-in slide-in-from-top-4">
           <a href="#about" onClick={() => setIsOpen(false)} className="text-gray-400 font-mono">./about</a>
+          <a href="#experience" onClick={() => setIsOpen(false)} className="text-gray-400 font-mono">./experience</a>
           <a href="#skills" onClick={() => setIsOpen(false)} className="text-gray-400 font-mono">./stack</a>
           <a href="#projects" onClick={() => setIsOpen(false)} className="text-gray-400 font-mono">./projects</a>
           <a href="#contacts" onClick={() => setIsOpen(false)} className="text-emerald-400 font-mono border border-emerald-500/30 px-4 py-2 rounded">./contact</a>

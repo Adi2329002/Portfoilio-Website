@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import SkillBar from './components/SkillBar'
 import AboutMe from './components/AboutMe'
+import Experience from './components/Experience'
 import Project from './components/Project'
 import Contacts from './components/Contacts'
 import AnimatedSection from './components/AnimatedSection'
@@ -29,6 +30,10 @@ function App() {
         
         <AnimatedSection>
           <AboutMe />
+        </AnimatedSection>
+
+        <AnimatedSection>
+          <Experience />
         </AnimatedSection>
 
         <AnimatedSection>

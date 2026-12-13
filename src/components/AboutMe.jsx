@@ -74,10 +74,11 @@ const AboutMe = () => {
           </div>
         </div>
 
-        {/* --- RIGHT SIDE: Milestones (Takes up 5/12 columns on large screens) --- */}
+        {/* --- RIGHT SIDE: Highlights (Takes up 5/12 columns on large screens) --- */}
         <div className="lg:col-span-5 flex flex-col gap-6">
+          <p className="text-gray-500 font-mono text-xs uppercase tracking-widest -mb-2">// highlights</p>
           
-          {/* Milestone 1: SIH */}
+          {/* Highlight 1: SIH */}
           <div className="bg-[#050505] p-6 rounded-lg border border-gray-800 border-l-4 border-l-emerald-500 hover:bg-[#111] transition-colors shadow-lg">
             <div className="flex justify-between items-start mb-2">
               <h4 className="text-gray-100 font-bold text-xl">Smart India Hackathon</h4>
@@ -89,16 +90,14 @@ const AboutMe = () => {
             </p>
           </div>
           
-          {/* Milestone 2: NUS */}
-          <div className="bg-[#050505] p-6 rounded-lg border border-gray-800 border-l-4 border-l-blue-500 hover:bg-[#111] transition-colors shadow-lg">
-            <div className="flex justify-between items-start mb-2">
-              <h4 className="text-gray-100 font-bold text-xl">National Univ. of Singapore</h4>
-              <span className="px-2 py-1 bg-blue-500/10 text-blue-400 font-mono text-xs rounded border border-blue-500/30">2025</span>
+          {/* Highlight 2: AWS certification */}
+          <div className="bg-[#050505] p-6 rounded-lg border border-gray-800 border-l-4 border-l-orange-500 hover:bg-[#111] transition-colors shadow-lg flex items-center gap-5">
+            <img src="/aws-badge.png" alt="AWS Academy Graduate - Cloud Foundations" className="w-16 h-16 md:w-20 md:h-20 object-contain shrink-0" />
+            <div>
+              <p className="text-orange-500 font-mono text-[10px] font-bold uppercase tracking-widest mb-1">Verified_Credential</p>
+              <h4 className="text-gray-100 font-bold text-xl">AWS Academy Graduate</h4>
+              <p className="text-gray-400 text-sm mt-1">Cloud Foundations</p>
             </div>
-            <p className="text-blue-400 font-mono text-sm mb-3">&gt; Global Immersion Intern</p>
-            <p className="text-gray-400 text-sm leading-relaxed">
-              Collaborated on advanced data science and Machine Learning projects, specifically leading a team to build an AI model for health insurance cross-sell predictions.
-            </p>
           </div>
 
         </div>

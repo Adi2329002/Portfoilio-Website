@@ -1,85 +1,88 @@
-# 🚀 Aditya Alok's Personal Portfolio
+# Aditya Alok — Portfolio
 
-Welcome to the official repository for my personal portfolio website. This project was built from scratch using React.js and modern CSS to showcase my skills, projects, and professional experience to the world.
+Source for **[adityaalok0088.com](https://adityaalok0088.com)**: my portfolio as an infrastructure and systems engineer, and a small self-hosted platform in its own right.
 
-## 📸 Website Preview
+The site is served from two places: Vercel (`adityaalok0088.com`) and my Proxmox homelab (`www.adityaalok0088.com`), with the homelab copy deployed by my own CI/CD pipeline. The contact form talks to a self-hosted API instead of a third-party email service.
 
-![Alt text](home.png)
+## Architecture
 
----
+```mermaid
+flowchart LR
+    V([Visitor]) --> CF[Cloudflare edge]
+    V --> VC[Vercel]
 
-## 📝 About This Project
+    subgraph Homelab["Proxmox homelab · LXC container"]
+        T[cloudflared tunnel] --> N[Nginx<br/>static site]
+        T --> API[contact-api<br/>Docker container]
+        API --> DB[(SQLite)]
+        R[GitHub Actions<br/>self-hosted runner]
+    end
 
-This is a single-page application (SPA) designed to be a clean, professional, and responsive "digital business card." It details my journey as a software developer, the technologies I'm passionate about, and the projects I've built.
+    CF --> T
+    API -->|SMTP| G[Gmail]
+    API -->|siteverify| TS[Cloudflare Turnstile]
+    GH[GitHub repo] -->|push to main| R
+    R -->|build + rsync| N
+    R -->|docker compose up| API
+```
 
-This project was a fantastic learning experience in building a complete React application from the ground up, managing component structure, and styling with modern CSS techniques.
+- **No open ports at home.** All public traffic arrives through an outbound Cloudflare Tunnel. The API listens on `127.0.0.1` only.
+- **Push to deploy.** Every push to `main` builds the site and the API on a self-hosted runner inside the container. The deploy waits for the API's health check before it counts as done.
 
----
+## Tech stack
 
-## ✨ Key Features
+| Part | Technologies |
+|---|---|
+| Frontend | React 19, Vite, Tailwind CSS v4, Framer Motion |
+| Contact API | Node.js, Express 5, Zod, SQLite (better-sqlite3), Nodemailer, Pino |
+| Bot protection | Cloudflare Turnstile, honeypot field, per-IP rate limiting |
+| Infrastructure | Proxmox VE (LXC), Docker Compose, Nginx, Cloudflare Tunnel |
+| CI/CD | GitHub Actions (self-hosted runner), Vercel |
 
-* **Single-Page Application (SPA):** A smooth, fast user experience with no page reloads.
-* **Responsive Design:** Looks great on all devices, from mobile phones to desktops.
-* **Component-Based Structure:** Built with modular and reusable React components for the `Navbar`, `Hero`, `Skills`, `About Me`, `Projects`, and `Contact` sections.
-* **Scroll-to-Section:** The navigation bar allows for smooth scrolling to any part of the page.
-* **Modern CSS Styling:** Styled from scratch with pure CSS, using **Flexbox** and **CSS Grid** to create complex, responsive layouts.
-* **Functional Contact Form:** A "Get in Touch" form that securely sends messages directly to my personal email using **EmailJS**, with no backend server required.
+## Contact API
 
----
+`contact-api/` is a small, hardened service:
 
-## 🛠️ Technology Stack
+- validates every field, rejects malformed or oversized requests, and enforces a CORS allowlist;
+- verifies a Turnstile token server-side and silently drops honeypot submissions;
+- **stores each message in SQLite before emailing it**, so nothing is lost if mail delivery fails;
+- runs as a non-root user with a read-only filesystem, all Linux capabilities dropped, and a health check.
 
-This project was built using a modern, front-end technology stack.
+## Project structure
 
-| Technology | Description |
-| :--- | :--- |
-| **React** | ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB) <br> The core library for building the entire user interface. This project is built from the ground up using React Components, Props, and the powerful `useState` hook to manage the contact form's state. |
-| **Vite** | ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white) <br> Our blazing-fast development server and build tool. Vite provides an instant-refresh dev experience (HMR) and bundles the project into a highly optimized `dist` folder for production. |
-| **JavaScript** | ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) <br> All logic, including form handling, state management, and DOM interaction, is written in modern ES6+ JavaScript. |
-| **HTML5 & CSS3** | ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white) <br> JSX was used to write the HTML structure. All styles were custom-written, using **Flexbox**, **CSS Grid**, and **Pseudo-elements** (`::before`, `::after`) to create the layouts and decorative lines. |
-| **EmailJS** | ![EmailJS](https://img.shields.io/badge/EmailJS-Used-brightgreen) <br> Powers the "Get in Touch" form. This third-party service securely sends the form data to my personal email without requiring a backend, making the portfolio fully static and free to host. |
+```
+src/
+  components/      UI sections (Hero, About, Experience, Stack, Projects, Contact)
+  data/            Content: projects.js, experience.js, pillars.js
+  hooks/           useProjectFilter (shareable ?filter= links)
+contact-api/
+  src/             Express app, validation, mailer, Turnstile check, SQLite
+  Dockerfile       Multi-stage build, non-root runtime
+  compose.yaml     Hardened container definition
+.github/workflows/
+  deploy.yml       Build site → publish to Nginx → rebuild and health-check the API
+```
 
----
+To add a project or job, edit `src/data/projects.js` or `src/data/experience.js`. No component changes are needed.
 
-## 🚀 Setup and Installation
+## Running locally
 
-To run this project on your local machine, follow these steps:
+Requires Node.js 22 or newer.
 
-1.  **Clone the repository:**
-    ```bash
-    git clone [https://github.com/Adi2329002/my-portfolio.git](https://github.com/Adi2329002/my-portfolio.git)
-    ```
+```bash
+# Frontend (http://localhost:5173)
+npm install
+npm run dev
 
-2.  **Navigate to the project directory:**
-    ```bash
-    cd my-portfolio
-    ```
+# Contact API (http://localhost:8080), in a second terminal
+cd contact-api
+npm install
+cp .env.example .env        # then set SMTP_PASS to a Gmail app password
+npm run dev
+```
 
-3.  **Install dependencies:**
-    ```bash
-    npm install
-    ```
+In development the site uses Cloudflare's public Turnstile test keys, so the form works locally without real keys.
 
-4.  **Set up your EmailJS keys:**
-    * Create a file named `.env` in the root of the project.
-    * Add your keys from EmailJS (make sure they are prefixed with `VITE_`):
-    ```env
-    VITE_SERVICE_ID=your_service_id_here
-    VITE_TEMPLATE_ID=your_template_id_here
-    VITE_PUBLIC_KEY=your_public_key_here
-    ```
+## Author
 
-5.  **Run the development server:**
-    ```bash
-    npm run dev
-    ```
-    Your site will be running on `http://localhost:5173/`!
-
----
-
-## 🧑‍💻 Author
-
-Built with ❤️ by **Aditya Alok**.
-
-* [**LinkedIn**](https://www.linkedin.com/in/aditya-alok-bbb310299/)
-* [**GitHub**](https://github.com/Adi2329002)
+**Aditya Alok** · [LinkedIn](https://www.linkedin.com/in/adityaalok0088) · [GitHub](https://github.com/Adi2329002)

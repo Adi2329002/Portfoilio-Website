@@ -1,28 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { PILLARS } from '../data/pillars';
+import { setProjectFilter } from '../hooks/useProjectFilter';
 
-const PILLARS = [
-  {
-    id: 'cloud',
-    label: 'CLOUD_INFRA',
-    className:
-      'border-emerald-500/50 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.15)]',
-  },
-  {
-    id: 'security',
-    label: 'SECURITY',
-    className: 'border-red-500/30 bg-red-500/5 text-red-400 hover:bg-red-500/15',
-  },
-  {
-    id: 'embedded',
-    label: 'EMBEDDED_IoT',
-    className: 'border-blue-500/30 bg-blue-500/5 text-blue-400 hover:bg-blue-500/15',
-  },
-  {
-    id: 'ml',
-    label: 'AI/ML',
-    className: 'border-purple-500/30 bg-purple-500/5 text-purple-400 hover:bg-purple-500/15',
-  },
-];
 
 // Boot sequence typed into the hero terminal
 const BOOT_TEXT = `> system.boot()
@@ -72,13 +51,18 @@ const Hero = () => {
           </h2>
         </div>
 
-        {/* Four pillars, Cloud first. Each badge jumps to the projects section. */}
+        {/* Four pillars, Cloud first. Each badge opens the projects list filtered to that pillar. */}
         <div className="flex flex-wrap gap-3">
           {PILLARS.map((pillar) => (
             <a
               key={pillar.id}
-              href="#projects"
-              className={`px-4 py-2 border font-mono text-sm transition-colors ${pillar.className}`}
+              href={`?filter=${pillar.id}#projects`}
+              onClick={(e) => {
+                e.preventDefault();
+                setProjectFilter(pillar.id);
+                document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className={`px-4 py-2 border font-mono text-sm transition-colors ${pillar.badge}`}
             >
               [ {pillar.label} ]
             </a>
