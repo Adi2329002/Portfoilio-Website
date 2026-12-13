@@ -1,10 +1,11 @@
 import React, { useRef, useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 import Turnstile from './Turnstile';
+import { PROFILE } from '../data/profile';
 
 const API_URL = import.meta.env.VITE_CONTACT_API_URL;
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
-const FALLBACK_EMAIL = 'adityaalok.0088@gmail.com';
+const FALLBACK_EMAIL = PROFILE.email;
 
 const EMPTY_FORM = { firstName: '', lastName: '', email: '', message: '', website: '' };
 
@@ -105,18 +106,14 @@ const Contacts = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
-              <div className="group">
-                <p className="text-emerald-500 text-xs mb-1 uppercase tracking-widest">// GitHub_Repo</p>
-                <a href="https://github.com/Adi2329002" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-emerald-400 transition-colors">
-                  Adi2329002
-                </a>
-              </div>
-              <div className="group">
-                <p className="text-emerald-500 text-xs mb-1 uppercase tracking-widest">// LinkedIn_ID</p>
-                <a href="https://www.linkedin.com/in/adityaalok0088" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-emerald-400 transition-colors">
-                  adityaalok0088
-                </a>
-              </div>
+              {PROFILE.socials.map((social) => (
+                <div key={social.label} className="group">
+                  <p className="text-emerald-500 text-xs mb-1 uppercase tracking-widest">// {social.label}</p>
+                  <a href={social.url} target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-emerald-400 transition-colors">
+                    {social.handle}
+                  </a>
+                </div>
+              ))}
             </div>
           </div>
 

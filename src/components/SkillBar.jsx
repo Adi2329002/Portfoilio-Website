@@ -1,32 +1,8 @@
 import React from 'react';
+import { SKILLS, LANGUAGES } from '../data/skills';
+import { PILLAR_BY_ID } from '../data/pillars';
 
 const SkillBar = () => {
-  // Same four pillars, same order and colours as the hero badges.
-  const skills = [
-    {
-      category: "Cloud & Infrastructure",
-      accent: "text-emerald-400",
-      items: ["OpenStack (kolla-ansible)", "Proxmox VE", "Docker", "Linux Administration", "Nginx", "Cloudflare Tunnel", "GitHub Actions CI/CD", "TrueNAS", "AWS"]
-    },
-    {
-      category: "Security",
-      accent: "text-red-400",
-      items: ["Packet Analysis (libpcap)", "Post-Quantum Crypto (ML-KEM)", "Air-Gapped Deployments"]
-    },
-    {
-      category: "Embedded & IoT",
-      accent: "text-blue-400",
-      items: ["ESP32", "Raspberry Pi", "Arduino", "Embedded C++", "Edge AI Deployment"]
-    },
-    {
-      category: "AI / ML",
-      accent: "text-purple-400",
-      items: ["Scikit-Learn", "Pandas", "YOLOv8", "OpenCV", "MediaPipe"]
-    }
-  ];
-
-  const languages = ["Rust", "C/C++", "Python", "Bash", "JavaScript", "Java"];
-
   return (
     <section id="skills" className="max-w-[90%] 2xl:max-w-[1400px] mx-auto px-6 py-20 border-t border-gray-800/50">
       
@@ -43,13 +19,13 @@ const SkillBar = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {skills.map((group, index) => (
+        {SKILLS.map((group, index) => (
           <div key={index} className="bg-[#050505] p-6 rounded-lg border border-gray-800 hover:border-emerald-500/40 transition-all duration-500 group relative">
             <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
               <span className="text-[10px] font-mono text-emerald-500/50">MOD_0{index + 1}</span>
             </div>
 
-            <h3 className={`${group.accent} font-mono text-xs mb-6 uppercase tracking-[0.2em] border-b border-gray-800 pb-2`}>
+            <h3 className={`${PILLAR_BY_ID[group.pillar].text} font-mono text-xs mb-6 uppercase tracking-[0.2em] border-b border-gray-800 pb-2`}>
               {group.category}
             </h3>
             
@@ -69,7 +45,7 @@ const SkillBar = () => {
           <span className="text-emerald-500">$</span> languages --list
         </h3>
         <div className="flex flex-wrap gap-3">
-          {languages.map((lang) => (
+          {LANGUAGES.map((lang) => (
             <span key={lang} className="px-4 py-2 bg-[#111] border border-gray-700 text-gray-200 text-sm md:text-base font-mono rounded hover:text-emerald-400 hover:border-emerald-500/40 transition-colors cursor-default">
               {lang}
             </span>

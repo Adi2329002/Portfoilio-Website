@@ -22,10 +22,14 @@ jobs:
         with:
           node-version: 24
 
-      - name: Install dependencies and build
-        run: |
-          npm ci
-          npm run build
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
 
       - name: Sync built files to web directory
         run: rsync -av --delete ./dist/ /var/www/html/
