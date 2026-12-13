@@ -1,7 +1,13 @@
 # syntax=docker/dockerfile:1
 
-# ---- deps: install production dependencies (better-sqlite3 ships a prebuilt binary for glibc) ----
+# ---- deps: install production dependencies ----
+# better-sqlite3 is a native C++ module. If no prebuilt binary matches this Node
+# version, npm compiles it, which needs python3, make and g++. These tools stay
+# in this stage only; the final image just copies the finished node_modules.
 FROM node:24-bookworm-slim AS deps
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 make g++ \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
